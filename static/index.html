@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinBase Support</title>
+<style>body{font:16px system-ui;max-width:720px;margin:auto;padding:16px}.m{padding:10px;border-radius:8px;margin:8px 0;white-space:pre-wrap;background:#f1f4f8}.u{background:#dbeafe}form{display:flex;gap:8px}input{flex:1;padding:10px}details{font-size:13px;margin-top:6px}</style>
+<h2>FinBase Support Assistant</h2><div id="log"></div>
+<form id="f"><input id="q" placeholder="Ask about FDs, UPI, cards, savings, loans or KYC" required><button>Ask</button><button type="button" onclick="location.reload()">Reset</button></form>
+<script>
+let history=[];
+function add(text,cls){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;log.append(d);d.scrollIntoView();return d}
+f.onsubmit=async e=>{e.preventDefault();const question=q.value.trim();if(!question)return;q.value='';add(question,'u');const box=add('Searching…','');
+try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,history})});
+const d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Invalid question');box.textContent=d.answer;
+for(const s of d.sources){const x=document.createElement('details'),h=document.createElement('summary');h.textContent=`${s.source} — ${s.section}, page ${s.page}`;x.append(h,s.text);box.append(x)}
+history=[...history,{question,answer:d.answer.slice(0,4000)}].slice(-4)}catch(err){box.textContent=err.message}};
+</script>
